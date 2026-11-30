@@ -279,39 +279,24 @@ main a {
   position: absolute;
   filter: var(--star-glow, none);
   animation: twinkle ease-in-out infinite;
-}
-
-.star-halo {
-  position: absolute;
-  inset: -180%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(225, 243, 240, 0.85), rgba(128, 201, 231, 0.45) 35%, rgba(138, 205, 232, 0.15) 65%, transparent 72%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 1s ease;
+  transition: filter 1s ease;
 }
 
 @media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   .star.is-lit {
     --star-fill: radial-gradient(circle, #e1f3f0, #648bdc);
+    --star-glow: brightness(1.35) drop-shadow(0 0 4px #80c9e7) drop-shadow(0 0 9px #8acde8);
     --twinkle-min: 0.75;
     --trail-opacity: 0.6;
-  }
-
-  .star.is-lit .star-halo {
-    opacity: 1;
   }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .star.ambient-lit {
     --star-fill: radial-gradient(circle, #e1f3f0, #648bdc);
+    --star-glow: brightness(1.35) drop-shadow(0 0 4px #80c9e7) drop-shadow(0 0 9px #8acde8);
     --twinkle-min: 0.75;
     --trail-opacity: 0.6;
-  }
-
-  .star.ambient-lit .star-halo {
-    opacity: 1;
   }
 }
 
@@ -469,14 +454,7 @@ main {
   line-height: 1.1;
   margin: 0;
   color: #a6a9ae;
-  text-shadow: 0.5px 1.2px 0.8px rgba(82, 86, 92, 0.35), 0.3px 0.8px 0.3px rgba(255, 255, 255, 0.5);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .header-text h1 {
-    filter: url("#pressed-text");
-    text-shadow: none;
-  }
+  filter: url("#pressed-text");
 }
 
 @supports (background-clip: text) or (-webkit-background-clip: text) {

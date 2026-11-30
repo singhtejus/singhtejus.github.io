@@ -31,10 +31,6 @@ for (let i = 0; i < 190; i++) {
   star.style.animationDuration = `${duration}s`;
   star.style.animationDelay = `${delay}s`;
 
-  const halo = document.createElement('span');
-  halo.className = 'star-halo';
-  star.appendChild(halo);
-
   const color = document.createElement('span');
   color.className = 'star-color';
   color.style.backgroundColor = starColors[Math.floor(Math.random() * starColors.length)];
