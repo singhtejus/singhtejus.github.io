@@ -4,7 +4,7 @@
   const section = document.querySelector('.header');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true });
-  if (!gl || !gl.getExtension('EXT_color_buffer_float') || !gl.getExtension('OES_texture_float_linear')) return;
+  if (!gl || (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float'))) return;
 
   const vertex = `#version 300 es
     void main() {
@@ -148,7 +148,7 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RG32F, width, height);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RG16F, width, height);
       const framebuffer = gl.createFramebuffer();
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
@@ -233,11 +233,11 @@
         return;
       }
     }
-    if (steps > 0 && !query && !point && !opening && ++framesSinceCheck >= 20) {
+    if (steps > 0 && !query && !point && !opening && activity < 0.25 && ++framesSinceCheck >= 20) {
       framesSinceCheck = 0;
       query = gl.createQuery();
       queryGeneration = generation;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, targets[1].framebuffer);
       setup(detection, null);
       gl.colorMask(false, false, false, false);
       gl.beginQuery(gl.ANY_SAMPLES_PASSED, query);

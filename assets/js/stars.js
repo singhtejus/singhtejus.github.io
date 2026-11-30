@@ -15,18 +15,25 @@ if (skyMargin && !location.hash && window.scrollY === 0) {
   window.scrollTo({ top: skyMargin, behavior: 'instant' });
 }
 
+const twinkleStart = performance.now();
 for (let i = 0; i < 190; i++) {
   const star = document.createElement('div');
   star.className = 'star';
 
   const size = Math.random() * 3.5 + 2.2;
+  const duration = 4 + Math.random() * 8;
+  const delay = Math.random() * 6;
 
   star.style.width = `${size}px`;
   star.style.height = `${size}px`;
   star.style.left = `${Math.random() * 100}%`;
   star.style.top = `${Math.random() * 100}%`;
-  star.style.animationDuration = `${4 + Math.random() * 8}s`;
-  star.style.animationDelay = `${Math.random() * 6}s`;
+  star.style.animationDuration = `${duration}s`;
+  star.style.animationDelay = `${delay}s`;
+
+  const halo = document.createElement('span');
+  halo.className = 'star-halo';
+  star.appendChild(halo);
 
   const color = document.createElement('span');
   color.className = 'star-color';
@@ -68,12 +75,13 @@ const starPositions = new Map(stars.map(star => [star, {
   x: parseFloat(star.style.left) / 100,
   y: parseFloat(star.style.top) / 100,
   size: parseFloat(star.style.width),
+  durationMs: parseFloat(star.style.animationDuration) * 1000,
+  delayMs: parseFloat(star.style.animationDelay) * 1000,
 }]));
 const desktopGlow = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 const risingRayStars = new Set();
 const fadingRayStars = new Set();
 const coolingRayStars = new Map();
-const twinkleAnimations = new WeakMap();
 const constellationLayer = document.getElementById('about-me')
   ? document.createElementNS('http://www.w3.org/2000/svg', 'svg') : null;
 let fieldWidth = starfield.clientWidth, fieldHeight = starfield.clientHeight;
@@ -94,12 +102,10 @@ function starCenter(star) {
 }
 
 function starPhase(star) {
-  let animation = twinkleAnimations.get(star);
-  if (!animation) {
-    animation = star.getAnimations().find(item => item.animationName === 'twinkle');
-    if (animation) twinkleAnimations.set(star, animation);
-  }
-  return animation?.effect?.getComputedTiming().progress;
+  const point = starPositions.get(star);
+  const elapsed = performance.now() - twinkleStart - point.delayMs;
+  if (elapsed < 0) return null;
+  return (elapsed % point.durationMs) / point.durationMs;
 }
 
 function nearestStars(point, candidates, count) {
@@ -313,7 +319,7 @@ function updateRays() {
     return;
   }
   const mobile = mobileGlow.matches;
-  const targetCount = mobile ? Math.round(stars.length * 0.15) : 7;
+  const targetCount = mobile ? 8 : 7;
   const glowClass = mobile ? 'is-lit' : 'ambient-lit';
   const extinguished = [];
   for (const star of risingRayStars) {

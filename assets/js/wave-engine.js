@@ -10,7 +10,7 @@ function createWaveEngine(waveCanvas, stencil) {
   function resizeWave(w, h) {
     sizeDamping = 1 - 0.012 * (1 - Math.min(w / 900, 1));
     const newWidth = Math.max(2, Math.round(w / waveCellSize));
-    const newHeight = Math.max(2, Math.round(h / waveCellSize));
+    const newHeight = Math.max(2, Math.round(h / (waveCellSize * Math.SQRT1_2)));
     width = waveCanvas.width = newWidth;
     height = waveCanvas.height = newHeight;
     const cells = width * height;

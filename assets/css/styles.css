@@ -162,6 +162,14 @@ main a {
   transition: opacity 200ms ease 180ms, visibility 0s, background 180ms ease, box-shadow 180ms ease;
 }
 
+@media (hover: none) and (pointer: coarse) {
+  .floating-nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(12, 14, 18, 0.92);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .floating-nav, .floating-nav a, .nav-reveal { transition: none; }
 }
@@ -226,6 +234,8 @@ main a {
     #starfield {
       --sky-bleed: var(--sky-margin);
       height: calc(var(--screen-height, 100lvh) + 2 * var(--sky-bleed));
+      contain: layout style paint;
+      will-change: transform;
       /* Counter each pixel of native scroll on the same timeline as the page. */
       animation: pin-sky linear both;
       animation-timeline: scroll(root);
@@ -267,26 +277,41 @@ main a {
 
 .star {
   position: absolute;
-  filter: var(--star-glow, brightness(1) drop-shadow(0 0 4px rgba(100, 195, 255, 0)) drop-shadow(0 0 9px rgba(110, 200, 255, 0)));
+  filter: var(--star-glow, none);
   animation: twinkle ease-in-out infinite;
-  transition: filter 1s ease;
+}
+
+.star-halo {
+  position: absolute;
+  inset: -180%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(225, 243, 240, 0.85), rgba(128, 201, 231, 0.45) 35%, rgba(138, 205, 232, 0.15) 65%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
 }
 
 @media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   .star.is-lit {
     --star-fill: radial-gradient(circle, #e1f3f0, #648bdc);
-    --star-glow: brightness(1.35) drop-shadow(0 0 4px #80c9e7) drop-shadow(0 0 9px #8acde8);
     --twinkle-min: 0.75;
     --trail-opacity: 0.6;
+  }
+
+  .star.is-lit .star-halo {
+    opacity: 1;
   }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .star.ambient-lit {
     --star-fill: radial-gradient(circle, #e1f3f0, #648bdc);
-    --star-glow: brightness(1.35) drop-shadow(0 0 4px #80c9e7) drop-shadow(0 0 9px #8acde8);
     --twinkle-min: 0.75;
     --trail-opacity: 0.6;
+  }
+
+  .star.ambient-lit .star-halo {
+    opacity: 1;
   }
 }
 
@@ -321,12 +346,13 @@ main a {
   top: 50%;
   left: 50%;
   width: 48px;
-  height: 2px;
+  height: 3px;
   opacity: var(--trail-opacity, 0);
   transform: translateY(-50%) rotate(25deg);
   transform-origin: left center;
-  background: linear-gradient(90deg, rgba(232, 242, 240, 0.4), rgba(190, 218, 235, 0.1) 35%, transparent);
-  filter: blur(1px);
+  background: linear-gradient(90deg, rgba(232, 242, 240, 0.35), rgba(190, 218, 235, 0.08) 35%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 50%, transparent);
+  mask-image: linear-gradient(transparent, #000 50%, transparent);
   pointer-events: none;
   transition: opacity 1s ease;
 }
@@ -443,7 +469,14 @@ main {
   line-height: 1.1;
   margin: 0;
   color: #a6a9ae;
-  filter: url("#pressed-text");
+  text-shadow: 0.5px 1.2px 0.8px rgba(82, 86, 92, 0.35), 0.3px 0.8px 0.3px rgba(255, 255, 255, 0.5);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header-text h1 {
+    filter: url("#pressed-text");
+    text-shadow: none;
+  }
 }
 
 @supports (background-clip: text) or (-webkit-background-clip: text) {
@@ -555,6 +588,14 @@ main {
 @keyframes quasar-jets {
   from { opacity: 0.65; }
   to { opacity: 1; }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .floating-nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(12, 14, 18, 0.92);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

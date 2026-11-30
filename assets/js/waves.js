@@ -42,12 +42,12 @@ let waveActive = false;
 let rippleTimer, hasEntered = false;
 
 function resizeWave() {
-  const w = waveSection.clientWidth, h = waveSection.clientHeight;
+  const w = Math.max(2, waveCanvas.clientWidth), h = Math.max(2, waveCanvas.clientHeight);
   if (w === outputWidth && h === outputHeight) return;
   outputWidth = w;
   outputHeight = h;
   width = Math.max(2, Math.round(w / waveCellSize));
-  height = Math.max(2, Math.round(h / waveCellSize));
+  height = Math.max(2, Math.round(h / (waveCellSize * Math.SQRT1_2)));
   generation++;
   waveActive = false;
   updateWave();
@@ -95,10 +95,12 @@ waveSection.addEventListener('click', (event) => {
     Math.floor((event.clientY - bounds.top) / bounds.height * height));
   updateWave();
 });
-window.addEventListener('resize', () => {
+function resizeSurface() {
   resizeWave();
   if (introPresent && !waveActive && !reducedMotion.matches && !document.hidden) randomRipple();
-});
+}
+if (typeof ResizeObserver === 'function') new ResizeObserver(resizeSurface).observe(waveCanvas);
+else window.addEventListener('resize', resizeSurface);
 document.addEventListener('visibilitychange', () => {
   scheduleRipple();
   updateWave();
