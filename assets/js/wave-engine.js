@@ -1,5 +1,6 @@
 const maxWaveHeight = 8;
 const waveCellSize = 4;
+const openingPullSteps = 54;
 
 function createWaveEngine(waveCanvas, stencil) {
   const waveContext = waveCanvas.getContext('2d');
@@ -33,7 +34,6 @@ function createWaveEngine(waveCanvas, stencil) {
   }
 
   function disturbWave(x, y, lift = 1) {
-    opening = null;
     waveActivity += 1;
 
     // Peak one cell from the center, then fade to zero at the original rim.
@@ -55,27 +55,23 @@ function createWaveEngine(waveCanvas, stencil) {
     }
   }
 
+  function openingHeight(x, y) {
+    if (!opening) return 0;
+    const dx = x - opening.x, dy = y - opening.y;
+    if (Math.abs(dx) >= 6 || Math.abs(dy) >= 6) return 0;
+    const distance = Math.hypot(dx, dy);
+    const offset = distance < 1 ? 1 - distance * distance : (distance - 1) / 5;
+    const taper = distance < 1 ? 1 - 0.04 * offset * offset : 1 - offset * offset;
+    return taper > 0 ? 0.6 * opening.height * taper ** 3 : 0;
+  }
+
   function drawWave(steps = 1) {
     let strongestSlope = 0;
     const data = pixels.data;
     for (let step = 0; step < steps; step++) {
       if (opening) {
-        const progress = ++opening.step / 45;
-        const lift = opening.lift * progress * progress * (3 - 2 * progress);
-        current.fill(0);
-        previous.fill(0);
-        for (let dy = -6; dy <= 6; dy++) {
-          for (let dx = -6; dx <= 6; dx++) {
-            const x = opening.x + dx, y = opening.y + dy;
-            const distance = Math.hypot(dx, dy);
-            const offset = distance < 1 ? 1 - distance * distance : (distance - 1) / 5;
-            const taper = distance < 1 ? 1 - 0.04 * offset * offset : 1 - offset * offset;
-            if (taper > 0 && x > 0 && x < width - 1 && y > 0 && y < height - 1) {
-              current[y * width + x] = previous[y * width + x] = 0.6 * lift * taper ** 3;
-            }
-          }
-        }
-        if (opening.step >= 45) opening = null;
+        const progress = Math.min(1, ++opening.step / openingPullSteps);
+        opening.height = opening.lift * progress * progress * (3 - 2 * progress);
       }
       const damping = waveActivity > 3 ? 0.98 : 0.996;
       waveActivity *= damping;
@@ -98,8 +94,12 @@ function createWaveEngine(waveCanvas, stencil) {
     for (let y = 1; y < height - 1; y++) {
       for (let x = 1; x < width - 1; x++) {
         const i = y * width + x;
-        const slopeX = current[i - 1] - current[i + 1];
-        const slopeY = current[i - width] - current[i + width];
+        let slopeX = current[i - 1] - current[i + 1];
+        let slopeY = current[i - width] - current[i + width];
+        if (opening && Math.abs(x - opening.x) <= 7 && Math.abs(y - opening.y) <= 7) {
+          slopeX += openingHeight(x - 1, y) - openingHeight(x + 1, y);
+          slopeY += openingHeight(x, y - 1) - openingHeight(x, y + 1);
+        }
         if (slopeX === 0 && slopeY === 0) {
           data[i * 4 + 3] = 0;
           continue;
@@ -114,8 +114,8 @@ function createWaveEngine(waveCanvas, stencil) {
         const blend = Math.max(0, Math.min(1, (direction + 0.65) / 1.3));
         const light = blend * blend * (3 - 2 * blend);
         const p = i * 4;
-        data[p] = 25 + 160 * light;
-        data[p + 1] = 25 + 200 * light;
+        data[p] = 25 + 172 * light;
+        data[p + 1] = 25 + 208 * light;
         data[p + 2] = 25 + 230 * light;
         data[p + 3] = alpha;
       }
@@ -140,10 +140,22 @@ function createWaveEngine(waveCanvas, stencil) {
     return false;
   }
   function openWave(x, y, lift) {
-    opening = { x, y, lift, step: 0 };
-    waveActivity = 1;
+    opening = { x, y, lift, step: 0, height: 0 };
+    waveActivity = Math.max(waveActivity, 1);
   }
-  return { resizeWave, disturbWave, openWave, drawWave };
+  function releaseWave() {
+    if (!opening) return;
+    for (let y = Math.max(1, opening.y - 6); y <= Math.min(height - 2, opening.y + 6); y++) {
+      for (let x = Math.max(1, opening.x - 6); x <= Math.min(width - 2, opening.x + 6); x++) {
+        const i = y * width + x;
+        const displacement = openingHeight(x, y);
+        current[i] = Math.min(maxWaveHeight, current[i] + displacement);
+        previous[i] = Math.min(maxWaveHeight, previous[i] + displacement);
+      }
+    }
+    opening = null;
+  }
+  return { resizeWave, disturbWave, openWave, releaseWave, drawWave };
 }
 
 // Shared by the worker and the main-thread fallback.

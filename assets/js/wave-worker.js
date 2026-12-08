@@ -21,6 +21,7 @@ onmessage = async ({ data }) => {
   if (!engine) return;
   const ready = await engine;
   if ('w' in data) ready.resizeWave(data.w, data.h);
+  else if (data.release) ready.releaseWave();
   else if ('x' in data) {
     generation = data.generation;
     if (data.first) ready.openWave(data.x, data.y, data.lift);

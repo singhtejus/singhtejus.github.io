@@ -14,12 +14,67 @@ const highlightedStars = new Set();
 let lightFrame = 0;
 let cursorX = 0;
 let cursorY = 0;
+let pointerActive = false;
+let titleLightSource = null;
+let followFrame = 0;
+let followX, followY, followTime;
+
+function followCursor(now) {
+  followFrame = 0;
+  if (!pointerActive) return;
+  if (followX === undefined) {
+    followX = cursorX;
+    followY = cursorY;
+  }
+  const elapsed = followTime === undefined ? 16 : Math.min(now - followTime, 50);
+  followTime = now;
+  const amount = 1 - Math.exp(-elapsed / 120);
+  followX += (cursorX - followX) * amount;
+  followY += (cursorY - followY) * amount;
+  setTitleLight(followX, followY, 'pointer');
+  if (Math.hypot(cursorX - followX, cursorY - followY) > 0.3) {
+    followFrame = requestAnimationFrame(followCursor);
+  } else {
+    followTime = undefined;
+  }
+}
+
+function setTitleLight(x, y, source) {
+  const bounds = title.getBoundingClientRect();
+  title.style.setProperty('--light-x', `${x - bounds.left}px`);
+  title.style.setProperty('--light-y', `${y - bounds.top}px`);
+  titleLightSource = source;
+}
+
+window.puppetTitleLight = {
+  move(x, y) {
+    const bounds = title.getBoundingClientRect();
+    const pointerNearTitle = pointerActive &&
+      cursorX >= bounds.left - 200 && cursorX <= bounds.right + 200 &&
+      cursorY >= bounds.top - 135 && cursorY <= bounds.bottom + 135;
+    if (!pointerNearTitle) setTitleLight(x, y, 'puppet');
+  },
+  clear() {
+    if (titleLightSource !== 'puppet') return;
+    if (pointerActive) setTitleLight(cursorX, cursorY, 'pointer');
+    else {
+      title.style.removeProperty('--light-x');
+      title.style.removeProperty('--light-y');
+      titleLightSource = null;
+    }
+  },
+};
 
 function clearTitleLight() {
   cancelAnimationFrame(lightFrame);
+  cancelAnimationFrame(followFrame);
   lightFrame = 0;
+  followFrame = 0;
+  followX = followY = followTime = undefined;
   title.style.removeProperty('--light-x');
   title.style.removeProperty('--light-y');
+  pointerActive = false;
+  titleLightSource = null;
   for (const { element } of highlightedStars) {
     element.style.removeProperty('--star-fill');
     element.style.removeProperty('--star-glow');
@@ -72,14 +127,13 @@ window.addEventListener('pointermove', (event) => {
   const isTouch = event.pointerType === 'touch';
   cursorX = event.clientX;
   cursorY = event.clientY;
+  pointerActive = true;
   if (lightFrame) return;
 
   lightFrame = requestAnimationFrame(() => {
     lightFrame = 0;
-    const bounds = title.getBoundingClientRect();
     const fieldBounds = isTouch ? null : starfield.getBoundingClientRect();
-    title.style.setProperty('--light-x', `${cursorX - bounds.left}px`);
-    title.style.setProperty('--light-y', `${cursorY - bounds.top}px`);
+    if (!followFrame) followFrame = requestAnimationFrame(followCursor);
 
     if (isTouch) return;
 
@@ -89,9 +143,10 @@ window.addEventListener('pointermove', (event) => {
 
 title.addEventListener('pointerdown', (event) => {
   if (event.pointerType !== 'touch') return;
-  const bounds = title.getBoundingClientRect();
-  title.style.setProperty('--light-x', `${event.clientX - bounds.left}px`);
-  title.style.setProperty('--light-y', `${event.clientY - bounds.top}px`);
+  cursorX = event.clientX;
+  cursorY = event.clientY;
+  pointerActive = true;
+  setTitleLight(cursorX, cursorY, 'pointer');
 });
 window.addEventListener('pointerup', (event) => {
   if (event.pointerType === 'touch') clearTitleLight();

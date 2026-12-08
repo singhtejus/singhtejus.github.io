@@ -21,25 +21,14 @@
 }
 
 html {
-  scroll-snap-type: y mandatory;
   overscroll-behavior-y: none;
   scroll-padding-top: 52px;
-}
-
-html.resume-scrolling {
-  scroll-snap-type: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
-}
-
-.home > section,
-.home > .about-and-experience {
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
 }
 
 .home #about-me,
@@ -51,9 +40,10 @@ body {
   position: relative;
   margin: 0;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 0.92rem;
+  font-size: calc(0.92rem - 1px);
   font-weight: 450;
-  line-height: 1.7;
+  line-height: 1.55;
+  word-spacing: -0.02em;
   color: var(--text);
   background: url("../images/background-grain.png"), var(--background);
   overflow-x: hidden;
@@ -155,32 +145,6 @@ main a {
   height: calc(100lvh + 2 * var(--sky-bleed));
   overflow: hidden;
   background: url("../images/background-grain.png"), linear-gradient(rgba(21, 23, 26, 0.5), rgba(21, 23, 26, 0.5)), url("../images/background-grain.png"), var(--background);
-}
-
-#previous-shade {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: rgba(0, 0, 0, 0.55);
-}
-
-.constellations {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  pointer-events: none;
-  stroke: rgba(200, 225, 255, 0.28);
-  stroke-width: 0.7;
-}
-
-.constellations line {
-  transition: opacity linear;
-}
-
-.constellations .lit-connection {
-  stroke: rgba(185, 220, 255, 0.45);
 }
 
 .star {
@@ -376,11 +340,11 @@ main {
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   .header-text h1 {
     background: radial-gradient(
-      ellipse 150px 100px at var(--light-x, -300px) var(--light-y, -300px),
+      ellipse 200px 135px at var(--light-x, -300px) var(--light-y, -300px),
       #fff 0%,
-      #faffff 22%,
-      #e0f8ff 45%,
-      #d4ddf4 65%,
+      #edffff 22%,
+      #bfeeff 45%,
+      #b4c8f4 65%,
       transparent 100%
     ) #a6a9ae;
     -webkit-background-clip: text;
@@ -457,63 +421,6 @@ main {
   justify-content: center;
   color: #f0f1f3;
 }
-
-.quasar {
-  position: absolute;
-  top: 12%;
-  right: 8%;
-  z-index: -1;
-  width: 7px;
-  height: 7px;
-  pointer-events: none;
-  border-radius: 50%;
-  background: #f4faff;
-  box-shadow: 0 0 8px 3px rgba(166, 208, 255, 0.7), 0 0 28px 8px rgba(148, 173, 232, 0.24);
-}
-
-.quasar::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 3px;
-  height: 150px;
-  background: linear-gradient(transparent, rgba(163, 205, 255, 0.35), #e4f3ff, rgba(163, 205, 255, 0.35), transparent);
-  transform: translate(-50%, -50%) rotate(25deg);
-  filter: blur(2px);
-  animation: quasar-jets 2.5s ease-in-out infinite alternate;
-}
-
-@keyframes quasar-jets {
-  from { opacity: 0.65; }
-  to { opacity: 1; }
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .floating-nav {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: rgba(12, 14, 18, 0.92);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .quasar::before { animation: none; }
-}
-
-.quasar::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 32px;
-  height: 8px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(245, 250, 255, 0.95), rgba(184, 207, 255, 0.65) 35%, rgba(149, 170, 229, 0.12) 75%, transparent);
-  filter: blur(1px);
-  transform: translate(-50%, -50%) rotate(25deg);
-}
-
 
 .bio::before,
 .resume::before,
@@ -620,6 +527,10 @@ main {
   margin-top: 14px;
 }
 
+.previous-experiences p {
+  margin: 12px 0 0;
+}
+
 .role-summary {
   display: block;
   position: relative;
@@ -638,7 +549,7 @@ main {
 
 .bio p {
   margin-top: 0;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
   font-size: inherit;
 }
 
@@ -697,7 +608,6 @@ main {
   margin-bottom: 0;
   text-align: center;
   line-height: 1.2;
-  scroll-snap-align: end;
   scroll-margin-bottom: 200px;
 }
 
@@ -735,9 +645,6 @@ main {
 }
 
 @media (max-width: 700px) {
-  .home > .about-and-experience { scroll-snap-align: none; }
-  .about-and-experience > section { scroll-snap-align: start; scroll-snap-stop: always; }
-
   main {
     padding-left: max(16px, env(safe-area-inset-left));
     padding-right: max(16px, env(safe-area-inset-right));
@@ -749,8 +656,10 @@ main {
 
   .home .bio,
   .previously {
-    padding-bottom: max(160px, 30svh);
+    padding-bottom: max(80px, 15svh);
   }
+
+  .previously { padding-top: 32px; }
 
   .bio-intro {
     flex-direction: column;
@@ -826,6 +735,7 @@ main {
 
 #starfield.paused,
 #starfield.paused * { animation-play-state: paused !important; }
+.intro-scrolling #starfield, .intro-scrolling #starfield * { animation-play-state: paused !important; }
 
 .photography-page { max-width: 1440px; }
 .photography-page > .bio {
@@ -878,4 +788,28 @@ main {
   .photography-page > .bio { padding-bottom: 0; margin-bottom: 32px; }
   .photo-gallery { columns: 2; column-gap: 8px; }
   .photo-gallery a { margin-bottom: 8px; }
+}
+
+.puppet-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: hidden;
+}
+.puppet-stage.is-playing { visibility: visible; }
+.puppet-mesh, .puppet-fallback, .puppet-strings { position: absolute; inset: 0; pointer-events: none; }
+.puppet-mesh { width: 100%; height: 100%; }
+.puppet-fallback {
+  display: none;
+  width: 1199px;
+  height: 1312px;
+  transform-origin: 0 0;
+}
+.puppet-strings { width: 100%; height: 100%; overflow: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .puppet-stage { display: none; }
 }

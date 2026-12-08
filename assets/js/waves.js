@@ -40,6 +40,8 @@ try {
 }
 let waveActive = false;
 let rippleTimer, hasEntered = false;
+let openingPending = !reducedMotion.matches && !location.hash;
+let scrolling = false;
 
 function resizeWave() {
   const w = Math.max(2, waveCanvas.clientWidth), h = Math.max(2, waveCanvas.clientHeight);
@@ -65,8 +67,8 @@ function disturbWave(x, y, lift = 1, first = false) {
 }
 
 function randomRipple(lift = 1, first = false) {
-  disturbWave(Math.floor(width * (0.2 + Math.random() * 0.6)),
-    Math.floor(height * (0.2 + Math.random() * 0.6)), lift, first);
+  disturbWave(Math.floor(width * (first ? 0.72 : 0.2 + Math.random() * 0.6)),
+    Math.floor(height * (first ? 0.6 * waveSection.clientHeight / waveCanvas.clientHeight : 0.2 + Math.random() * 0.6)), lift, first);
   updateWave();
 }
 
@@ -83,7 +85,7 @@ function finishWave() {
 }
 
 function updateWave() {
-  const running = visible && waveActive && !reducedMotion.matches && !document.hidden;
+  const running = visible && waveActive && !scrolling && !reducedMotion.matches && !document.hidden;
   if (worker) worker.postMessage({ running });
   else setLocalRunning(running);
 }
@@ -97,7 +99,7 @@ waveSection.addEventListener('click', (event) => {
 });
 function resizeSurface() {
   resizeWave();
-  if (introPresent && !waveActive && !reducedMotion.matches && !document.hidden) randomRipple();
+  if (!openingPending && introPresent && !waveActive && !reducedMotion.matches && !document.hidden) randomRipple();
 }
 if (typeof ResizeObserver === 'function') new ResizeObserver(resizeSurface).observe(waveCanvas);
 else window.addEventListener('resize', resizeSurface);
@@ -114,7 +116,7 @@ new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting && entry.intersectionRatio > 0;
   introPresent = entry.intersectionRatio >= 0.5;
   if (introPresent && !wasPresent) {
-    if ((hasEntered || !waveActive) && !reducedMotion.matches && !document.hidden) randomRipple();
+    if (!openingPending && (hasEntered || !waveActive) && !reducedMotion.matches && !document.hidden) randomRipple();
     else scheduleRipple();
     hasEntered = true;
   } else if (!introPresent) {
@@ -123,5 +125,25 @@ new IntersectionObserver(([entry]) => {
   updateWave();
 }, { threshold: [0, 0.5] }).observe(waveSection);
 resizeWave();
-if (!reducedMotion.matches) randomRipple(4, true);
+window.addEventListener('opening-lift', (event) => {
+  openingPending = false;
+  if (!introPresent || reducedMotion.matches || document.hidden) return;
+  disturbWave(Math.floor(width * (event.detail?.x ?? 0.72)),
+    Math.floor(height * (event.detail?.y ?? 0.6) * waveSection.clientHeight / waveCanvas.clientHeight), 4, true);
+  updateWave();
+});
+window.addEventListener('intro-scroll-start', () => { scrolling = true; updateWave(); });
+window.addEventListener('intro-scroll-end', () => { scrolling = false; updateWave(); });
+window.addEventListener('opening-release', () => {
+  openingPending = false;
+  if (worker) worker.postMessage({ release: true });
+  else engine.releaseWave();
+  updateWave();
+});
+window.addEventListener('opening-cancel', () => {
+  openingPending = false;
+  if (worker) worker.postMessage({ release: true });
+  else engine.releaseWave();
+  if (introPresent && !waveActive && !reducedMotion.matches && !document.hidden) randomRipple();
+});
 }

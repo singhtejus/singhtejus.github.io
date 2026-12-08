@@ -5,8 +5,8 @@ const sectionLinks = [...document.querySelectorAll('.floating-nav a[href^="#"]')
 let navigationFrame = 0;
 const intro = document.querySelector('.home .header');
 const sky = document.querySelector('.sky-anchor');
-const resumeSection = document.querySelector('.home #resume');
 let lastSkyOpacity;
+let scrollingTimer;
 
 function updateNavigation() {
   navigationFrame = 0;
@@ -17,10 +17,6 @@ function updateNavigation() {
       sky.style.opacity = skyOpacity;
       lastSkyOpacity = skyOpacity;
     }
-  }
-  if (resumeSection) {
-    const bounds = resumeSection.getBoundingClientRect();
-    document.documentElement.classList.toggle('resume-scrolling', bounds.top < window.innerHeight * 0.8 && bounds.bottom > 0);
   }
   let current = sectionLinks[0];
   for (const entry of sectionLinks) {
@@ -41,7 +37,20 @@ function scheduleNavigation() {
   if (!navigationFrame) navigationFrame = requestAnimationFrame(updateNavigation);
 }
 
-window.addEventListener('scroll', scheduleNavigation, { passive: true });
+window.addEventListener('scroll', () => {
+  scheduleNavigation();
+  if (!intro || intro.getBoundingClientRect().bottom <= 0) return;
+  if (!scrollingTimer) {
+    document.documentElement.classList.add('intro-scrolling');
+    window.dispatchEvent(new Event('intro-scroll-start'));
+  }
+  clearTimeout(scrollingTimer);
+  scrollingTimer = setTimeout(() => {
+    scrollingTimer = null;
+    document.documentElement.classList.remove('intro-scrolling');
+    window.dispatchEvent(new Event('intro-scroll-end'));
+  }, 180);
+}, { passive: true });
 window.addEventListener('resize', scheduleNavigation);
 window.addEventListener('pageshow', scheduleNavigation);
 updateNavigation();
