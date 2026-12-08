@@ -23,6 +23,7 @@
 html {
   scroll-snap-type: y mandatory;
   overscroll-behavior-y: none;
+  scroll-padding-top: 52px;
 }
 
 html.resume-scrolling {
@@ -35,7 +36,8 @@ html.resume-scrolling {
   }
 }
 
-.home > section {
+.home > section,
+.home > .about-and-experience {
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
@@ -49,23 +51,21 @@ body {
   position: relative;
   margin: 0;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.92rem;
   font-weight: 450;
   line-height: 1.7;
   color: var(--text);
-  background: var(--background);
+  background: url("../images/background-grain.png"), var(--background);
   overflow-x: hidden;
 }
 
-/* A full-width fixed box can make Safari paint a solid strip behind its bars. */
 .sky-anchor {
-  position: fixed;
-  overflow-anchor: none;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  z-index: 0;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
 }
 
 main a {
@@ -74,81 +74,30 @@ main a {
 }
 
 .floating-nav {
-  position: fixed;
+  position: sticky;
   z-index: 10;
-  bottom: max(16px, env(safe-area-inset-bottom));
+  top: 0;
   left: 0;
   right: 0;
   margin-inline: auto;
   display: flex;
-  width: max-content;
-  height: 50px;
-  max-width: calc(100vw - 24px);
+  width: 100%;
+  height: 52px;
   flex-direction: row;
   align-items: center;
+  justify-content: flex-end;
   gap: 3px;
   padding: 5px clamp(12px, 5vw, 48px);
   isolation: isolate;
   overflow: hidden;
   border: 0;
-  border-radius: 12px;
-  corner-shape: squircle;
-  background: rgba(12, 14, 18, 0.82);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow:
-    0 0 2px 1px rgba(255, 151, 53, 0.95),
-    0 0 8px 3px rgba(232, 93, 15, 0.7),
-    0 0 20px 6px rgba(175, 52, 5, 0.34),
-    inset 0 0 4px 1px rgba(255, 151, 53, 0.8),
-    inset 0 0 12px 3px rgba(210, 75, 8, 0.4);
+  background: #0c0e12;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   transition: max-width 500ms cubic-bezier(0.22, 1, 0.36, 1), height 500ms cubic-bezier(0.22, 1, 0.36, 1), padding 500ms cubic-bezier(0.22, 1, 0.36, 1), border-radius 500ms ease;
 }
 
-.floating-nav.is-collapsed {
-  max-width: 180px;
-  height: 16px;
-  padding: 0;
-  border-radius: 6px;
-}
-
-.floating-nav.is-collapsed a {
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 140ms ease, visibility 0s linear 140ms;
-}
-
 .nav-reveal {
-  visibility: hidden;
-  opacity: 0;
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  width: 100%;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-  color: rgba(234, 244, 255, 0.9);
-  cursor: pointer;
-  pointer-events: none;
-  transition: opacity 160ms ease, visibility 0s linear 160ms;
-}
-
-.nav-reveal span {
-  display: block;
-  width: 4px;
-  height: 2px;
-  margin: auto;
-  border-radius: 1px;
-  background: currentColor;
-  box-shadow: -8px 0 currentColor, 8px 0 currentColor;
-}
-
-.floating-nav.is-collapsed .nav-reveal {
-  visibility: visible;
-  opacity: 1;
-  pointer-events: auto;
-  transition: opacity 200ms ease 180ms, visibility 0s;
+  display: none;
 }
 
 .floating-nav a {
@@ -166,7 +115,7 @@ main a {
   .floating-nav {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background: rgba(12, 14, 18, 0.92);
+    background: #0c0e12;
   }
 }
 
@@ -206,47 +155,6 @@ main a {
   height: calc(100lvh + 2 * var(--sky-bleed));
   overflow: hidden;
   background: url("../images/background-grain.png"), linear-gradient(rgba(21, 23, 26, 0.5), rgba(21, 23, 26, 0.5)), url("../images/background-grain.png"), var(--background);
-}
-
-@media (hover: none) and (pointer: coarse) {
-  #starfield {
-    /* Keep the extra paint area stable as the browser controls collapse. */
-    --sky-bleed: max(96px, env(safe-area-max-inset-top, 0px), env(safe-area-max-inset-bottom, 0px));
-  }
-
-  @supports (animation-timeline: scroll(root)) and (animation-range: 0px 100cqh) {
-    body {
-      /* Leave actual page content above the intro for Safari to show behind its bars. */
-      --sky-margin: 96px;
-      padding-top: var(--sky-margin);
-      min-height: calc(100lvh + 2 * var(--sky-margin));
-    }
-
-    .sky-anchor {
-      position: absolute;
-      inset: 0;
-      width: auto;
-      height: auto;
-      container-type: size;
-      overflow: clip;
-    }
-
-    #starfield {
-      --sky-bleed: var(--sky-margin);
-      height: calc(var(--screen-height, 100lvh) + 2 * var(--sky-bleed));
-      contain: layout style paint;
-      will-change: transform;
-      /* Counter each pixel of native scroll on the same timeline as the page. */
-      animation: pin-sky linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0px 100cqh;
-    }
-  }
-}
-
-@keyframes pin-sky {
-  from { transform: translateY(0); }
-  to { transform: translateY(100cqh); }
 }
 
 #previous-shade {
@@ -368,7 +276,7 @@ main {
   z-index: 1;
   max-width: 900px;
   margin: 0 auto;
-  padding: 64px 24px 120px;
+  padding: 40px 24px 120px;
 }
 
 .home {
@@ -381,8 +289,8 @@ main {
   align-items: center;
   justify-content: center;
   width: 100vw;
-  min-height: 100vh;
-  min-height: 100lvh;
+  min-height: calc(100vh - 52px);
+  min-height: calc(100lvh - 52px);
   margin-left: calc(50% - 50vw);
   padding: 64px 24px;
   text-align: center;
@@ -418,15 +326,21 @@ main {
 }
 
 .picture-frame {
-  background: url("../images/background-grain.png"), url("../images/background-grain.png"), var(--background);
-  box-shadow:
-    -5px -5px 12px rgba(255, 255, 255, 0.06),
-    5px 5px 12px rgba(0, 0, 0, 0.4),
-    inset 1px 1px 3px rgba(255, 255, 255, 0.08),
-    inset -1px -1px 3px rgba(0, 0, 0, 0.2);
+  padding: 6px 6px 28px;
+  border: 0;
+  border-radius: 1px;
+  background: #f7f6f2;
+  box-shadow: 2px 5px 14px rgba(0, 0, 0, 0.35);
 }
 
-.picture-frame::after,
+.picture-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.16), transparent 35%, transparent 55%, rgba(255, 255, 255, 0.07) 61%, transparent 68%);
+}
+
 .resume-frame::after {
   content: "";
   position: absolute;
@@ -442,10 +356,12 @@ main {
 
 .profile-picture {
   display: block;
-  width: 160px;
-  height: 160px;
+  width: 204px;
+  height: 230px;
   object-fit: cover;
-  border-radius: calc(var(--radius) - 4px);
+  object-position: center 38%;
+  border-radius: 0;
+  filter: saturate(0.88) contrast(0.96);
 }
 
 .header-text h1 {
@@ -511,13 +427,18 @@ main {
 
 .bio-intro {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 28px;
   margin-bottom: 24px;
 }
 
-.bio-intro p:last-child {
-  margin-bottom: 0;
+.bio-intro .picture-frame {
+  margin-top: calc(1.25rem * 1.7 + 20px);
+}
+
+.bio-text {
+  min-width: 0;
+  text-align: left;
 }
 
 .bio,
@@ -616,15 +537,6 @@ main {
 
 .silver-region {
   margin: 16px 0 24px;
-  padding: 18px 20px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius);
-  background: url("../images/background-grain.png"), rgba(44, 46, 49, 0.8);
-  box-shadow:
-    -4px -4px 10px rgba(255, 255, 255, 0.04),
-    4px 4px 12px rgba(0, 0, 0, 0.25),
-    inset 0 1px rgba(255, 255, 255, 0.04);
 }
 
 .silver-region > ul {
@@ -651,6 +563,27 @@ main {
   margin: 0 auto;
 }
 
+@media (min-width: 701px) {
+  .about-and-experience {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+    width: min(1440px, calc(100vw - 48px));
+    margin-left: calc(50% - min(720px, 50vw - 24px));
+    padding: 48px 0 80px;
+    min-height: calc(100svh - 52px);
+  }
+
+  .about-and-experience .bio,
+  .about-and-experience .previously {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+}
+
 .previously .section-title {
   color: #f0f1f3;
 }
@@ -662,18 +595,21 @@ main {
 
 .previous-experiences > li {
   padding: 18px 20px;
-  border: 1px solid var(--paper-edge);
+  border: 1px solid rgba(239, 244, 247, 0.48);
   border-radius: var(--radius);
+  color: #282d35;
   background:
     url("../images/panel-grain.png"),
-    url("../images/paper-grain.svg"),
-    var(--silver-highlight),
-    rgba(202, 204, 207, 0.93);
+    radial-gradient(ellipse at 12% 8%, rgba(234, 224, 239, 0.35), transparent 52%),
+    radial-gradient(ellipse at 88% 88%, rgba(182, 215, 218, 0.24), transparent 55%),
+    linear-gradient(145deg, rgba(242, 242, 241, 0.94), rgba(208, 214, 221, 0.91) 55%, rgba(226, 224, 226, 0.93));
   box-shadow:
-    -4px -4px 10px rgba(255, 255, 255, 0.12),
-    4px 4px 12px rgba(0, 0, 0, 0.16),
-    inset 1px 1px 2px rgba(255, 255, 255, 0.3),
-    inset -1px -1px 2px rgba(80, 86, 96, 0.09);
+    0 8px 24px rgba(0, 0, 0, 0.24),
+    0 2px 5px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0 rgba(113, 128, 145, 0.18);
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
+  backdrop-filter: blur(14px) saturate(115%);
 }
 
 .previous-experiences > li + li {
@@ -703,8 +639,30 @@ main {
 .bio p {
   margin-top: 0;
   margin-bottom: 18px;
-  font-size: 1.08rem;
+  font-size: inherit;
 }
+
+.recording-title { font-size: 1rem; }
+
+.music-page {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.music-page main {
+  flex: 1;
+  width: 100%;
+  padding-bottom: 24px;
+}
+
+.music-page .bio {
+  min-height: 0;
+  max-width: 780px;
+  margin: 0 auto 48px;
+  padding-top: 24px;
+}
+.music-page footer { margin: 0 16px 24px; }
 
 .resume-frame {
   margin: 16px 0 14px;
@@ -777,10 +735,17 @@ main {
 }
 
 @media (max-width: 700px) {
+  .home > .about-and-experience { scroll-snap-align: none; }
+  .about-and-experience > section { scroll-snap-align: start; scroll-snap-stop: always; }
+
   main {
-    padding-left: max(24px, env(safe-area-inset-left));
-    padding-right: max(24px, env(safe-area-inset-right));
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
   }
+
+  .bio { padding-left: 4px; padding-right: 4px; }
+  .previously { padding-left: 16px; padding-right: 16px; }
+  .previous-experiences > li { padding-left: 16px; padding-right: 16px; }
 
   .home .bio,
   .previously {
@@ -788,15 +753,129 @@ main {
   }
 
   .bio-intro {
+    flex-direction: column;
+    align-items: flex-start;
     gap: 16px;
   }
 
+  .bio-intro .picture-frame {
+    align-self: center;
+    margin-top: 0;
+  }
+
   .bio-intro .profile-picture {
-    width: clamp(80px, 24vw, 140px);
-    height: clamp(80px, 24vw, 140px);
+    width: clamp(107px, 31.5vw, 179px);
+    height: clamp(121px, 35.5vw, 202px);
   }
 
   .resume iframe {
     height: 700px;
   }
+}
+
+@media (max-width: 600px) {
+  html { scroll-padding-top: 0; }
+
+  .floating-nav {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    left: auto;
+    right: 16px;
+    margin: 0;
+    width: 48px;
+    height: auto;
+    min-height: 48px;
+    padding: 0;
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 12px;
+    background: rgba(12, 14, 18, 0.92);
+  }
+
+  main:not(.home) { padding-top: 90px; }
+  .header { min-height: 100vh; min-height: 100lvh; }
+
+  .floating-nav.is-open {
+    width: 190px;
+    padding: 0 8px 8px;
+  }
+
+  .nav-reveal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-end;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    background: transparent;
+    color: #f6faff;
+    cursor: pointer;
+  }
+
+  .nav-reveal span {
+    width: 20px;
+    height: 2px;
+    background: currentColor;
+    box-shadow: 0 -6px currentColor, 0 6px currentColor;
+  }
+
+  .floating-nav a { display: none; }
+  .floating-nav.is-open a { display: block; }
+}
+
+#starfield.paused,
+#starfield.paused * { animation-play-state: paused !important; }
+
+.photography-page { max-width: 1440px; }
+.photography-page > .bio {
+  min-height: 0;
+  max-width: 780px;
+  margin: 0 auto 48px;
+  padding-top: 24px;
+}
+.research-page > .bio {
+  min-height: 0;
+  max-width: 780px;
+  margin: 0 auto 48px;
+  padding-top: 24px;
+}
+.photo-gallery { columns: 3 260px; column-gap: 16px; }
+.photo-gallery a {
+  display: block;
+  break-inside: avoid;
+  margin-bottom: 16px;
+  line-height: 0;
+}
+.photo-gallery img { display: block; width: 100%; height: auto; }
+.photo-gallery a:focus-visible { outline: 3px solid #f4f1e9; outline-offset: 3px; }
+.photo-copyright { margin-top: 40px; color: #c7c9cc; text-align: center; }
+.photo-viewer {
+  position: fixed;
+  max-width: 100vw;
+  max-height: 100dvh;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  padding: 48px 16px 16px;
+  border: 0;
+  background: rgba(10, 11, 13, 0.97);
+}
+.photo-viewer::backdrop { background: rgba(0, 0, 0, 0.9); }
+.photo-viewer picture { display: flex; width: 100%; height: 100%; justify-content: center; align-items: center; }
+.photo-viewer img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.photo-viewer-close {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: 16px;
+  border: 0;
+  background: transparent;
+  color: white;
+  font-size: 2rem;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .photography-page > .bio { padding-bottom: 0; margin-bottom: 32px; }
+  .photo-gallery { columns: 2; column-gap: 8px; }
+  .photo-gallery a { margin-bottom: 8px; }
 }

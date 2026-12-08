@@ -1,51 +1,21 @@
 const floatingNav = document.querySelector('.floating-nav');
 const navReveal = floatingNav.querySelector('.nav-reveal');
-let navTimer;
-let hasScrolledDown = false;
-let lastScrollY = window.scrollY;
 
-function scheduleNavCollapse() {
-  clearTimeout(navTimer);
-  if (!hasScrolledDown) return;
-  navTimer = setTimeout(() => {
-    const hovered = window.matchMedia('(hover: hover)').matches && floatingNav.matches(':hover');
-    if (!hovered && !floatingNav.contains(document.activeElement)) {
-      floatingNav.classList.add('is-collapsed');
-      navReveal.setAttribute('aria-expanded', 'false');
-    }
-  }, 5000);
+function setMenuOpen(open) {
+  floatingNav.classList.toggle('is-open', open);
+  navReveal.setAttribute('aria-expanded', String(open));
+  navReveal.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
 }
 
-function expandNav() {
-  clearTimeout(navTimer);
-  floatingNav.classList.remove('is-collapsed');
-  navReveal.setAttribute('aria-expanded', 'true');
-}
-
-floatingNav.addEventListener('mouseenter', () => {
-  if (window.matchMedia('(hover: hover)').matches) expandNav();
-});
-floatingNav.addEventListener('mouseleave', () => {
-  if (window.matchMedia('(hover: hover)').matches) scheduleNavCollapse();
-});
-floatingNav.addEventListener('focusin', (event) => {
-  if (event.target !== navReveal) expandNav();
-});
-floatingNav.addEventListener('focusout', scheduleNavCollapse);
 navReveal.addEventListener('click', () => {
-  expandNav();
-  floatingNav.querySelector('a').focus();
+  setMenuOpen(navReveal.getAttribute('aria-expanded') !== 'true');
 });
-
-window.addEventListener('scroll', () => {
-  const scrollingDown = window.scrollY > lastScrollY;
-  lastScrollY = window.scrollY;
-  if (!hasScrolledDown && scrollingDown) {
-    requestAnimationFrame(() => {
-      if (!hasScrolledDown && !floatingNav.hidden) {
-        hasScrolledDown = true;
-        scheduleNavCollapse();
-      }
-    });
+floatingNav.addEventListener('click', (event) => {
+  if (event.target.closest('a')) setMenuOpen(false);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && navReveal.getAttribute('aria-expanded') === 'true') {
+    setMenuOpen(false);
+    navReveal.focus();
   }
-}, { passive: true });
+});

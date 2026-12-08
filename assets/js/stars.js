@@ -47,7 +47,11 @@ shootingStar.addEventListener('animationend', () => {
   shootingStar.classList.remove('active');
 });
 
+let introVisible = false;
+let shootingTimer;
+
 function launchShootingStar() {
+  if (!introVisible || document.hidden) return;
   const visibility = shootingStar.style.getPropertyValue('--shooting-visibility');
   if (!visibility || Number(visibility) > 0.5) {
     const startTop = Math.random() * 55;
@@ -60,10 +64,10 @@ function launchShootingStar() {
   }
 
   const nextDelay = 4000 + Math.random() * 10000;
-  setTimeout(launchShootingStar, nextDelay);
+  shootingTimer = setTimeout(launchShootingStar, nextDelay);
 }
 
-setTimeout(launchShootingStar, 3000);
+
 
 const mobileGlow = matchMedia('(hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference)');
 const stars = [...starfield.querySelectorAll('.star')];
@@ -78,8 +82,7 @@ const desktopGlow = matchMedia('(hover: hover) and (pointer: fine) and (prefers-
 const risingRayStars = new Set();
 const fadingRayStars = new Set();
 const coolingRayStars = new Map();
-const constellationLayer = document.getElementById('about-me')
-  ? document.createElementNS('http://www.w3.org/2000/svg', 'svg') : null;
+const constellationLayer = null;
 let fieldWidth = starfield.clientWidth, fieldHeight = starfield.clientHeight;
 const constellations = [];
 const starIds = new Map(stars.map((star, index) => [star, index]));
@@ -364,7 +367,7 @@ let rayTimer;
 function scheduleRays() {
   clearInterval(rayTimer);
   rayTimer = undefined;
-  if (document.hidden || (!desktopGlow.matches && !mobileGlow.matches)) {
+  if (!introVisible || document.hidden || (!desktopGlow.matches && !mobileGlow.matches)) {
     updateRays();
     return;
   }
@@ -377,3 +380,17 @@ window.addEventListener('pagehide', () => clearInterval(rayTimer));
 document.addEventListener('visibilitychange', scheduleRays);
 desktopGlow.addEventListener('change', scheduleRays);
 mobileGlow.addEventListener('change', scheduleRays);
+
+new IntersectionObserver(([entry]) => {
+  introVisible = entry.isIntersecting;
+  starfield.style.visibility = introVisible ? 'visible' : 'hidden';
+  starfield.classList.toggle('paused', !introVisible);
+  clearTimeout(shootingTimer);
+  if (introVisible && !document.hidden) shootingTimer = setTimeout(launchShootingStar, 3000);
+  scheduleRays();
+}, { threshold: 0 }).observe(document.querySelector('.header'));
+
+document.addEventListener('visibilitychange', () => {
+  clearTimeout(shootingTimer);
+  if (introVisible && !document.hidden) shootingTimer = setTimeout(launchShootingStar, 3000);
+});

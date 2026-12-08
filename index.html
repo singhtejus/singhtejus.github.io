@@ -26,22 +26,22 @@
       </filter>
     </defs>
   </svg>
-  <div class="sky-anchor" aria-hidden="true">
-    <div id="starfield">
-      <canvas class="wave" aria-hidden="true"></canvas>
-      <div id="previous-shade"></div>
-    </div>
-  </div>
-
-  <nav class="floating-nav" aria-label="Main navigation" hidden>
-    <button class="nav-reveal" type="button" aria-label="Show navigation" aria-expanded="false"><span aria-hidden="true"></span></button>
+  <nav class="floating-nav" aria-label="Main navigation">
+    <button class="nav-reveal" type="button" aria-label="Open navigation" aria-expanded="false"><span aria-hidden="true"></span></button>
     <a href="#about-me">About me</a>
     <a href="research.html">Research</a>
+    <a href="photography.html">Photography</a>
+    <a href="music.html">Music</a>
     <a href="#resume">Resume</a>
   </nav>
 
   <main class="home">
     <section class="header">
+      <div class="sky-anchor" aria-hidden="true">
+        <div id="starfield">
+          <canvas class="wave" aria-hidden="true"></canvas>
+        </div>
+      </div>
       <div class="header-text">
         <h1>Hi I'm Tejus Singh</h1>
         <p>Researcher, student, and engineer.</p>
@@ -50,63 +50,47 @@
       </div>
     </section>
 
+    <div class="about-and-experience">
     <section class="bio" id="about-me">
-      <div class="quasar" aria-hidden="true"></div>
       <div class="bio-intro">
         <div class="picture-frame">
-          <img class="profile-picture" src="assets/images/tejus-pic.png" alt="Tejus Singh">
+          <img class="profile-picture" src="assets/images/tejus-portrait.jpg" alt="Tejus Singh">
         </div>
-        <div>
-          <p>Hi I'm Tejus, welcome to my site.</p>
+        <div class="bio-text">
+          <h2 class="bio-title">About me</h2>
+
+          <div class="silver-region">
+            <p>Hi I'm Tejus. I'm a CS Master's Student at UC San Diego and received my BS in Applied Physics from UC Irvine. I care about a wide variety of topics ranging from ML architecture, LLMs, Computation, and applied ML.</p>
+            <p>Within these fields, I specialize in LLM behavior, computational modeling for PDEs, and time-series forecasting. Some other domains I enjoy working on include ML systems design, GPU programming, and automated multi-agent coordination.</p>
+            <p>Apart from technology, I have a passion for photography. I have also learned Hindustani classical music for the past 17 years. For those who may know, I play the stringed instrument sarod.</p>
+          </div>
+
+          <div class="silver-region">
+            <p>Current work:</p>
+            <p>My research under Prof. Ramamohan Paturi investigates a fundamental question in artificial intelligence: whether the internal representations that govern how humans and LMs interpret information can be reconstructed (in approximation) from their observable judgments.</p>
+            <p>Learn more about my research <a href="research.html">here</a>.</p>
+          </div>
         </div>
-      </div>
-      <h2 class="bio-title">About me</h2>
-
-      <div class="silver-region">
-        <ul>
-          <li>Completing MS in CS @ UC San Diego, specializing in Artificial Intelligence.</li>
-          <li>Completed BS in Applied Physics @ UC Irvine.</li>
-          <li>Passions lie in research-driven, open-ended problems in LLM model behavior, applied ML, computational modeling, and forecasting.</li>
-          <li>I also enjoy ML Systems design, high-performance computing, and ML acceleration.</li>
-        </ul>
-      </div>
-
-      <div class="silver-region">
-        <p>Current work:</p>
-        <ul>
-          <li>Researching representational alignment between human and LLMs and interpretability of black-box models @ UC San Diego. Learn more about my research <a href="research.html">here</a>.</li>
-        </ul>
       </div>
     </section>
 
     <section class="previously">
       <div class="previously-content">
-      <h2 class="section-title">Notable Experiences and Projects</h2>
+      <h2 class="section-title">Notable Research</h2>
       <ul class="previous-experiences">
         <li>
           <span class="role-summary">Quantitative Research Intern @ Evovest - Time-series Diffusion models for equities forecasting.</span>
-          <ul>
-            <li>Worked on noise schedules, sampling distributions, and CFG to enable model to learn signal from very low SNR data.</li>
-            <li>Demonstrated significant improvement in the learned correlation structure and uncertainty forecasts.</li>
-            <li>Takeaway: Diffusion models learn relationships which transformers and other neural net architectures don't have ability to learn.</li>
-          </ul>
+          <p>At Evovest, I worked on time-series diffusion models for equity forecasting, exploring noise schedules, sampling, and classifier-free guidance. An emphasis was placed on analyzing the covariance structure of their forecasts and examining the distributions learned by the diffusion models.</p>
+          <p>A key takeaway was that the diffusion mechanism allows models to learn non-gaussian data distributions and interactions in the signal that neural networks, tree-based models, and vanilla transformers cannot learn.</p>
         </li>
         <li>
-          <span class="role-summary">Worked on an implementation of a quantized transformer on FPGA for low latency, at UCSD.</span>
-          <ul>
-            <li>Model classified short-lived particle streams generated by the Large Hadron Collider.</li>
-            <li>Accuracy-preserving quantization and fast inference were a focus.</li>
-          </ul>
-        </li>
-        <li>
-          <span class="role-summary">Researched physics-informed deep learning methods for volumetric medical imaging at UCI.</span>
-          <ul>
-            <li>Work accepted by the International Journal of Cardiovascular Imaging.</li>
-          </ul>
+          <span class="role-summary">At the Molloi Lab, I contributed to research aimed at improving how calcium is detected in the heart’s arteries using volumetric CT imaging, under the guidance of Dr. Sabee Molloi and PhD student Dale Black. We explored U-Net segmentation and physics-informed neural networks that estimate the material composition of each voxel.</span>
+          <p>Our work, published in the <a href="https://doi.org/10.1007/s10554-024-03124-9">International Journal of Cardiovascular Imaging</a>, showed that dual-energy imaging could detect small, low-density deposits often missed by conventional Agatston scoring.</p>
         </li>
       </ul>
       </div>
     </section>
+    </div>
 
     <section class="resume" id="resume">
       <h2 class="section-title">Resume</h2>
@@ -118,6 +102,7 @@
       </p>
     </section>
   </main>
+  <footer class="photo-copyright">© Tejus Singh. All rights reserved.</footer>
 
   <script src="assets/js/stars.js"></script>
   <script src="assets/js/wave-engine.js"></script>
