@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Tejus Singh</title>
+  <script>
+    if (location.hash && performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+      history.scrollRestoration = 'manual';
+      history.replaceState(null, '', location.pathname + location.search);
+      window.scrollTo(0, 0);
+    }
+  </script>
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
@@ -32,7 +39,7 @@
     <a href="research.html">Research</a>
     <a href="photography.html">Photography</a>
     <a href="music.html">Music</a>
-    <a href="#resume">Resume</a>
+    <a href="#contact-links">Contact</a>
   </nav>
 
   <main class="home">
@@ -44,7 +51,7 @@
       </div>
       <div class="puppet-stage" aria-hidden="true">
         <canvas class="puppet-mesh"></canvas>
-        <img class="puppet-fallback" src="assets/images/silver-hand-slim.png" alt="">
+        <img class="puppet-fallback" src="assets/images/silver-hand-long-wrist.png" alt="">
         <svg class="puppet-strings" width="100%" height="100%">
           <g fill="none" stroke="#c8d1d7" stroke-width="1" opacity=".75">
             <path/><path/><path/><path/><path/>
@@ -60,10 +67,22 @@
     </section>
 
     <div class="about-and-experience">
-    <section class="bio" id="about-me">
+    <section class="bio">
       <div class="bio-intro">
-        <div class="picture-frame">
-          <img class="profile-picture" src="assets/images/tejus-portrait.jpg" alt="Tejus Singh">
+        <div class="profile-column">
+          <div class="picture-frame">
+            <img class="profile-picture" src="assets/images/tejus-portrait.jpg" alt="Tejus Singh">
+          </div>
+          <nav class="contact-links" id="contact-links" aria-label="Contact and profiles">
+            <span id="about-me" aria-hidden="true"></span>
+            <a href="mailto:singhtejus2015@gmail.com">Email</a>
+            <span aria-hidden="true">|</span>
+            <a href="assets/resume/tejus-resume.pdf">Resume</a>
+            <span aria-hidden="true">|</span>
+            <a href="https://github.com/singhtejus" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <span aria-hidden="true">|</span>
+            <a href="https://www.linkedin.com/in/tejus-singh/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          </nav>
         </div>
         <div class="bio-text">
           <h2 class="bio-title">About me</h2>
@@ -100,16 +119,6 @@
       </div>
     </section>
     </div>
-
-    <section class="resume" id="resume">
-      <h2 class="section-title">Resume</h2>
-      <div class="resume-frame">
-        <iframe src="assets/resume/tejus-resume.pdf" title="Tejus Singh Resume"></iframe>
-      </div>
-      <p class="resume-link">
-        <a href="assets/resume/tejus-resume.pdf" target="_blank" rel="noopener">Open resume in a new tab</a>
-      </p>
-    </section>
   </main>
   <footer class="photo-copyright">© Tejus Singh. All rights reserved.</footer>
 

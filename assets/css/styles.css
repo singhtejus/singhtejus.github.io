@@ -20,6 +20,13 @@
   box-sizing: border-box;
 }
 
+img,
+.photo-gallery a {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
 html {
   overscroll-behavior-y: none;
   scroll-padding-top: 52px;
@@ -29,11 +36,6 @@ html {
   html {
     scroll-behavior: smooth;
   }
-}
-
-.home #about-me,
-.home #resume {
-  scroll-margin-top: 0;
 }
 
 body {
@@ -129,11 +131,6 @@ main a {
   box-shadow:
     inset 2px 2px 5px rgba(0, 0, 0, 0.24),
     inset -1px -1px 3px rgba(204, 226, 243, 0.1);
-}
-
-#about-me,
-#resume {
-  scroll-margin-top: 24px;
 }
 
 #starfield {
@@ -276,8 +273,7 @@ main {
   user-select: none;
 }
 
-.picture-frame,
-.resume-frame {
+.picture-frame {
   position: relative;
   flex-shrink: 0;
   padding: 8px;
@@ -304,19 +300,6 @@ main {
   inset: 0;
   pointer-events: none;
   background: linear-gradient(120deg, rgba(255, 255, 255, 0.16), transparent 35%, transparent 55%, rgba(255, 255, 255, 0.07) 61%, transparent 68%);
-}
-
-.resume-frame::after {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  border-radius: calc(var(--radius) - 4px);
-  pointer-events: none;
-  background:
-    linear-gradient(125deg, rgba(255, 255, 255, 0.12), transparent 40%, rgba(255, 255, 255, 0.06) 48%, transparent 58%);
-  box-shadow:
-    inset 2px 2px 5px rgba(45, 52, 62, 0.22),
-    inset -1px -1px 3px rgba(255, 255, 255, 0.3);
 }
 
 .profile-picture {
@@ -369,20 +352,6 @@ main {
   text-underline-offset: 4px;
 }
 
-.resume {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border: 1px solid var(--paper-edge);
-  border-radius: var(--radius);
-  background:
-    url("../images/panel-grain.png"),
-    url("../images/paper-grain.svg"),
-    var(--silver-highlight),
-    var(--paper);
-  box-shadow: var(--paper-relief);
-}
-
 .header {
   position: relative;
   isolation: isolate;
@@ -397,7 +366,10 @@ main {
   margin-bottom: 24px;
 }
 
-.bio-intro .picture-frame {
+.profile-column {
+  flex-shrink: 0;
+  width: 216px;
+  container-type: inline-size;
   margin-top: calc(1.25rem * 1.7 + 20px);
 }
 
@@ -406,8 +378,7 @@ main {
   text-align: left;
 }
 
-.bio,
-.resume {
+.bio {
   margin-top: 24px;
   padding: 24px 28px;
 }
@@ -424,9 +395,7 @@ main {
 }
 
 .bio::before,
-.resume::before,
-.bio::after,
-.resume::after {
+.bio::after {
   display: none;
 }
 
@@ -460,10 +429,8 @@ main {
   position: relative;
   isolation: isolate;
   width: 100vw;
-  min-height: 100vh;
-  min-height: 100svh;
   margin-left: calc(50% - 50vw);
-  padding: 64px 24px 120px;
+  padding: 64px 24px 0;
 }
 
 .previously-content {
@@ -576,45 +543,53 @@ main {
 }
 .music-page footer { margin: 0 16px 24px; }
 
-.resume-frame {
-  margin: 16px 0 14px;
-  padding: 6px;
-  isolation: isolate;
-  background: #c0c2c5 url("../images/panel-grain.png");
-  box-shadow:
-    inset 1px 1px 5px rgba(65, 72, 82, 0.09),
-    inset -1px -1px 5px rgba(255, 255, 255, 0.18);
+.contact-links {
+  position: relative;
+  left: 50%;
+  width: max-content;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  padding-top: 0.75rem;
+  color: #f0f1f3;
+  font-size: 0.8rem;
+  scroll-margin-top: 35vh;
 }
 
-.resume-frame::after {
-  inset: 6px;
-  z-index: 1;
-  background: none;
-  box-shadow:
-    inset 1px 1px 5px rgba(45, 52, 62, 0.08),
-    inset -1px -1px 3px rgba(255, 255, 255, 0.1);
+#about-me {
+  position: absolute;
+  top: 0;
+  scroll-margin-top: 35vh;
 }
 
-.resume iframe {
-  display: block;
-  width: 100%;
-  height: 950px;
-  border: 0;
-  border-radius: calc(var(--radius) - 4px);
-  background: white;
+.contact-links a {
+  color: #8cc8ff;
+  text-decoration: none;
 }
 
-.resume-link {
-  margin-top: 6px;
-  margin-bottom: 0;
-  text-align: center;
-  line-height: 1.2;
-  scroll-margin-bottom: 200px;
+.contact-links a:hover,
+.contact-links a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.resume-link a {
-  color: inherit;
-  font-size: 0.92rem;
+.contact-links.is-highlighted {
+  border-radius: 4px;
+  animation: contact-highlight 3s ease-out;
+}
+
+@keyframes contact-highlight {
+  0%, 40% { background: rgba(45, 140, 255, 0.35); }
+  100% { background: transparent; }
+}
+
+@media (min-width: 701px) {
+  .contact-links,
+  #about-me {
+    scroll-margin-top: 50vh;
+  }
 }
 
 @keyframes twinkle {
@@ -652,7 +627,7 @@ main {
     gap: 16px;
   }
 
-  .home .bio-intro .picture-frame {
+  .home .bio-intro .profile-column {
     align-self: center;
     margin-top: 0;
   }
@@ -675,7 +650,7 @@ main {
     display: contents;
   }
 
-  .home .bio-intro .picture-frame {
+  .home .bio-intro .profile-column {
     grid-column: 1 / -1;
     grid-row: 1;
     justify-self: center;
@@ -704,19 +679,20 @@ main {
 
   .home .bio,
   .previously {
-    padding-bottom: max(80px, 15svh);
+    padding-bottom: 0;
   }
 
   .previously { padding-top: 32px; }
+
+  .profile-column {
+    width: calc(clamp(107px, 31.5vw, 179px) + 12px);
+  }
 
   .bio-intro .profile-picture {
     width: clamp(107px, 31.5vw, 179px);
     height: clamp(121px, 35.5vw, 202px);
   }
 
-  .resume iframe {
-    height: 700px;
-  }
 }
 
 @media (max-width: 600px) {
@@ -842,8 +818,8 @@ main {
 .puppet-mesh { width: 100%; height: 100%; }
 .puppet-fallback {
   display: none;
-  width: 1199px;
-  height: 1312px;
+  width: 1038px;
+  height: 1515px;
   transform-origin: 0 0;
 }
 .puppet-strings { width: 100%; height: 100%; overflow: visible; }

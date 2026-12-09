@@ -12,6 +12,9 @@ const fingers = [
   { pivot: [895, 595], tip: [860, 1030], angle: 8, curl: 0.96, radius: 65, phase: 0.37 },
 ];
 const handSize = [1199, 1312];
+const imageScale = 0.86;
+const wristExtension = 380;
+const imageSize = [1038, 1515];
 const wrist = [650, 400];
 const pinchStart = 1.9;
 const pinchDuration = 0.75;
@@ -97,11 +100,12 @@ function createHandMesh(image) {
   const indices = [];
   for (let row = 0; row <= rows; row++) {
     for (let col = 0; col <= columns; col++) {
-      const x = handSize[0] * col / columns, y = handSize[1] * row / rows;
+      const x = handSize[0] * col / columns;
+      const y = -wristExtension / imageScale + (handSize[1] + wristExtension / imageScale) * row / rows;
       vertices.push({ x, y, offsets: fingerOffsets(x, y) });
       const i = (row * (columns + 1) + col) * 4;
-      data[i + 2] = col / columns;
-      data[i + 3] = row / rows;
+      data[i + 2] = x * imageScale / imageSize[0];
+      data[i + 3] = (y * imageScale + wristExtension) / imageSize[1];
       if (row < rows && col < columns) {
         const n = row * (columns + 1) + col;
         indices.push(n, n + 1, n + columns + 1, n + 1, n + columns + 2, n + columns + 1);
@@ -164,7 +168,7 @@ function createHandMesh(image) {
 
 if (!introMotion.matches && !location.hash) {
   const asset = new Image();
-  asset.src = 'assets/images/silver-hand-slim.png';
+  asset.src = 'assets/images/silver-hand-long-wrist.png';
   (asset.decode ? asset.decode().catch(() => {}) : Promise.resolve()).then(() => {
     if (!asset.naturalWidth || document.hidden || introSection.getBoundingClientRect().bottom <= 0) {
       window.dispatchEvent(new Event('opening-cancel'));
@@ -289,7 +293,7 @@ if (!introMotion.matches && !location.hash) {
       });
       const meshDrives = drawMesh ? drives : fingers.map(() => 0);
       if (drawMesh) drawMesh(width, height, x, y, scale, tilt, meshDrives);
-      else fallback.style.transform = `translate(${x}px, ${y}px) scale(${scale}) translate(${wrist[0]}px, ${wrist[1]}px) rotate(${tilt}rad) translate(${-wrist[0]}px, ${-wrist[1]}px)`;
+      else fallback.style.transform = `translate(${x}px, ${y}px) scale(${scale}) translate(${wrist[0]}px, ${wrist[1]}px) rotate(${tilt}rad) translate(${-wrist[0]}px, ${-wrist[1]}px) translate(0, ${-wristExtension / imageScale}px) scale(${1 / imageScale})`;
 
       const stageBounds = stage.getBoundingClientRect();
       const handLeft = stageBounds.left + x + 150 * scale;

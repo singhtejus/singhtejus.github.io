@@ -1,6 +1,12 @@
 const floatingNav = document.querySelector('.floating-nav');
 const navReveal = floatingNav.querySelector('.nav-reveal');
 
+for (const type of ['dragstart', 'contextmenu']) {
+  document.addEventListener(type, (event) => {
+    if (event.target.closest('img, .photo-gallery a')) event.preventDefault();
+  });
+}
+
 function setMenuOpen(open) {
   floatingNav.classList.toggle('is-open', open);
   navReveal.setAttribute('aria-expanded', String(open));
