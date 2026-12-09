@@ -15,7 +15,6 @@ let lightFrame = 0;
 let cursorX = 0;
 let cursorY = 0;
 let pointerActive = false;
-let titleLightSource = null;
 let followFrame = 0;
 let followX, followY, followTime;
 
@@ -39,29 +38,18 @@ function followCursor(now) {
   }
 }
 
-function setTitleLight(x, y, source) {
-  const bounds = title.getBoundingClientRect();
-  title.style.setProperty('--light-x', `${x - bounds.left}px`);
-  title.style.setProperty('--light-y', `${y - bounds.top}px`);
-  titleLightSource = source;
+function setTitleLight(x, y, source, bounds = title.getBoundingClientRect()) {
+  title.style.setProperty(`--${source}-light-x`, `${x - bounds.left}px`);
+  title.style.setProperty(`--${source}-light-y`, `${y - bounds.top}px`);
 }
 
 window.puppetTitleLight = {
-  move(x, y) {
-    const bounds = title.getBoundingClientRect();
-    const pointerNearTitle = pointerActive &&
-      cursorX >= bounds.left - 200 && cursorX <= bounds.right + 200 &&
-      cursorY >= bounds.top - 135 && cursorY <= bounds.bottom + 135;
-    if (!pointerNearTitle) setTitleLight(x, y, 'puppet');
+  move(x, y, bounds) {
+    setTitleLight(x, y, 'puppet', bounds);
   },
   clear() {
-    if (titleLightSource !== 'puppet') return;
-    if (pointerActive) setTitleLight(cursorX, cursorY, 'pointer');
-    else {
-      title.style.removeProperty('--light-x');
-      title.style.removeProperty('--light-y');
-      titleLightSource = null;
-    }
+    title.style.removeProperty('--puppet-light-x');
+    title.style.removeProperty('--puppet-light-y');
   },
 };
 
@@ -71,10 +59,9 @@ function clearTitleLight() {
   lightFrame = 0;
   followFrame = 0;
   followX = followY = followTime = undefined;
-  title.style.removeProperty('--light-x');
-  title.style.removeProperty('--light-y');
+  title.style.removeProperty('--pointer-light-x');
+  title.style.removeProperty('--pointer-light-y');
   pointerActive = false;
-  titleLightSource = null;
   for (const { element } of highlightedStars) {
     element.style.removeProperty('--star-fill');
     element.style.removeProperty('--star-glow');
@@ -105,7 +92,7 @@ function highlightStars(x, y, fieldBounds) {
         `radial-gradient(circle, rgba(${255 - strength * 30}, ${255 - strength * 12}, ${255 - strength * 15}, ${0.8 + strength * 0.2}), rgba(${255 - strength * 155}, ${255 - strength * 75}, ${255 - strength * 35}, ${0.8 + strength * 0.15}))`);
       star.element.style.setProperty('--star-glow',
         `brightness(${1 + strength * 0.35}) drop-shadow(0 0 4px rgba(128, 201, 231, ${strength})) drop-shadow(0 0 9px rgba(138, 205, 232, ${strength * 0.9}))`);
-      if (star.trailSample < 0.23) {
+      if (star.trailSample < 0.33) {
         star.element.style.setProperty('--trail-opacity', strength * 0.6);
         star.element.classList.add('has-light');
       } else {

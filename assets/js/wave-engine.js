@@ -150,7 +150,8 @@ function createWaveEngine(waveCanvas, stencil) {
         const i = y * width + x;
         const displacement = openingHeight(x, y);
         current[i] = Math.min(maxWaveHeight, current[i] + displacement);
-        previous[i] = Math.min(maxWaveHeight, previous[i] + displacement);
+        const push = opening.height > 0 ? 0.625 * displacement / opening.height : 0;
+        previous[i] = Math.max(-maxWaveHeight, Math.min(maxWaveHeight, previous[i] + displacement - push));
       }
     }
     opening = null;

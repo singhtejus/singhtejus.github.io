@@ -54,8 +54,9 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
-  mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
+  will-change: opacity;
+  -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
 }
 
 main a {
@@ -339,13 +340,13 @@ main {
 
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   .header-text h1 {
+    --light-colors: #fff 0%, #edffff 22%, #bfeeff 45%, #b4c8f4 65%, transparent 100%;
     background: radial-gradient(
-      ellipse 200px 135px at var(--light-x, -300px) var(--light-y, -300px),
-      #fff 0%,
-      #edffff 22%,
-      #bfeeff 45%,
-      #b4c8f4 65%,
-      transparent 100%
+      ellipse 300px 200px at var(--pointer-light-x, -300px) var(--pointer-light-y, -300px),
+      var(--light-colors)
+    ), radial-gradient(
+      ellipse 300px 200px at var(--puppet-light-x, -300px) var(--puppet-light-y, -300px),
+      var(--light-colors)
     ) #a6a9ae;
     -webkit-background-clip: text;
     background-clip: text;
@@ -644,6 +645,53 @@ main {
   }
 }
 
+@media (max-width: 1100px) {
+  .home .bio-intro {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .home .bio-intro .picture-frame {
+    align-self: center;
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  .about-and-experience {
+    row-gap: 16px;
+  }
+
+  .about-and-experience .bio {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 1 / span 2;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+  }
+
+  .home .bio-intro {
+    display: contents;
+  }
+
+  .home .bio-intro .picture-frame {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  .home .bio-text {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .about-and-experience .previously {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
 @media (max-width: 700px) {
   main {
     padding-left: max(16px, env(safe-area-inset-left));
@@ -660,17 +708,6 @@ main {
   }
 
   .previously { padding-top: 32px; }
-
-  .bio-intro {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .bio-intro .picture-frame {
-    align-self: center;
-    margin-top: 0;
-  }
 
   .bio-intro .profile-picture {
     width: clamp(107px, 31.5vw, 179px);

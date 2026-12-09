@@ -42,7 +42,7 @@
         ivec2 d = p - openingPoint;
         if (abs(d.x) <= 2 && abs(d.y) <= 2) {
           float height = openingCommit * exp(-float(d.x*d.x + d.y*d.y) / 4.0);
-          next += height;
+          next += height + 0.375 * exp(-float(d.x*d.x + d.y*d.y) / 4.0);
           h += height;
         }
       }

@@ -13,10 +13,12 @@ const fingers = [
 ];
 const handSize = [1199, 1312];
 const wrist = [650, 400];
-const pinchStart = 2.35;
+const pinchStart = 1.9;
 const pinchDuration = 0.75;
-const pullStart = 3.5;
-const releaseStart = 5.0;
+const pullStart = pinchStart + pinchDuration + fingers[1].phase;
+const releaseStart = pullStart + 1.2;
+const releaseDelay = 0.35;
+const retreatStart = releaseStart + 1.05;
 
 function ease(value) {
   const x = Math.max(0, Math.min(1, value));
@@ -179,6 +181,8 @@ if (!introMotion.matches && !location.hash) {
     let lifted = false, released = false, cancelled = false;
     let scrolling = false, visible = true, pausedAt;
     let handOverTitle = false;
+    const stringControls = fingers.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 }));
+    let stringTime;
     const fingertipOffsets = fingers.map(finger => fingerOffsets(...finger.tip));
     const width = stage.clientWidth, height = stage.clientHeight;
     const handWidth = Math.max(85, Math.min(155, width * 0.12)) * 0.5;
@@ -260,19 +264,28 @@ if (!introMotion.matches && !location.hash) {
       if (document.hidden || introMotion.matches) return cancel();
       if (start === undefined) start = now;
       const time = (now - start) / 1000;
+      const stringStep = stringTime === undefined ? 0 : Math.min((time - stringTime), 1 / 30);
+      stringTime = time;
       const descentProgress = Math.min(1, time / 2.5);
       const descent = 1 - (1 - descentProgress ** 2) ** 4;
       const lifting = ease((time - pullStart) / (openingPullSteps / 60));
-      const retreat = ease((time - 6.1) / 2);
+      const retreatProgress = Math.max(0, Math.min(1, (time - retreatStart) / 2));
+      const retreat = 0.99 * ease(retreatProgress) + 0.01 * (1 - (1 - retreatProgress) ** 2);
+      const stringRetreat = Math.min(1, retreatProgress * 8);
+      const dropProgress = Math.max(0, Math.min(1, (time - releaseStart - releaseDelay) / (retreatStart - releaseStart - releaseDelay)));
+      const drop = 7 * Math.sin(Math.PI * dropProgress) ** 2 * Math.sin(1.5 * Math.PI * dropProgress);
       const x = handX;
       const pullDistance = window.waveGPU ? 6 * wave.clientHeight / gridHeight : 0;
-      const y = handY - (1 - descent) * height * 0.8 - lifting * pullDistance - retreat * height;
+      const y = handY - (1 - descent) * height * 0.8 - lifting * pullDistance + drop - retreat * height;
       const tilt = (-8 + 2 * Math.sin(time * 1.1) * (1 - retreat)) * Math.PI / 180;
       const drives = fingers.map((finger, index) => {
         const close = ease((time - pinchStart - finger.phase) / pinchDuration);
-        const release = ease((time - releaseStart - finger.phase * 0.45) / 0.9);
+        const releaseTime = time - releaseStart;
+        const releasePhase = index < 2 ? finger.phase : fingers[1].phase;
+        const release = ease((releaseTime - releasePhase * 0.45 + Math.max(0, releaseTime - releaseDelay) * 0.5) / 0.9);
         const sway = Math.sin(time * 2.1 + index * 0.75) * 0.055 * (1 - descent);
-        return close * (1 - release) + sway;
+        const remainingCurl = index < 2 ? 0.4 : 0;
+        return close * (1 - (1 - remainingCurl) * release) + sway;
       });
       const meshDrives = drawMesh ? drives : fingers.map(() => 0);
       if (drawMesh) drawMesh(width, height, x, y, scale, tilt, meshDrives);
@@ -283,10 +296,12 @@ if (!introMotion.matches && !location.hash) {
       const handRight = stageBounds.left + x + 1030 * scale;
       const handTop = stageBounds.top + y + 100 * scale;
       const handBottom = stageBounds.top + y + 1290 * scale;
-      const overTitle = handRight >= titleBounds.left && handLeft <= titleBounds.right &&
-        handBottom >= titleBounds.top && handTop <= titleBounds.bottom;
+      const lightX = (handLeft + handRight) / 2;
+      const lightY = (handTop + handBottom) / 2;
+      const overTitle = lightX >= titleBounds.left - 300 && lightX <= titleBounds.right + 300 &&
+        lightY >= titleBounds.top - 200 && lightY <= titleBounds.bottom + 200;
       if (overTitle) {
-        window.puppetTitleLight?.move((handLeft + handRight) / 2, (handTop + handBottom) / 2);
+        window.puppetTitleLight?.move(lightX, lightY, titleBounds);
       } else if (handOverTitle) {
         window.puppetTitleLight?.clear();
       }
@@ -300,17 +315,30 @@ if (!introMotion.matches && !location.hash) {
         const anchorX = targetX + (index - 2) * handWidth * 0.30;
         const slack = (1 - Math.max(0, Math.min(1, drives[index]))) * (5 + 2 * Math.sin(time * 1.7 + index));
         const controlX = (anchorX + endX) / 2 + (index % 2 ? -slack : slack);
-        threads[index].setAttribute('d', `M ${anchorX} 0 Q ${controlX} ${endY * 0.55} ${endX} ${endY}`);
+        const controlY = endY * 0.55;
+        const control = stringControls[index];
+        if (!stringStep) {
+          control.x = controlX;
+          control.y = controlY;
+        } else {
+          const stiffness = 100 - 50 * stringRetreat;
+          const damping = 18 - 5 * stringRetreat;
+          control.vx += (stiffness * (controlX - control.x) - damping * control.vx) * stringStep;
+          control.vy += (stiffness * (controlY - control.y) - damping * control.vy) * stringStep;
+          control.x += control.vx * stringStep;
+          control.y += control.vy * stringStep;
+        }
+        threads[index].setAttribute('d', `M ${anchorX} 0 Q ${control.x} ${control.y} ${endX} ${endY}`);
       });
       if (!lifted && time >= pullStart) {
         lifted = true;
         window.dispatchEvent(new CustomEvent('opening-lift', { detail: { x: waveX, y: waveY } }));
       }
-      if (!released && time >= 5.35) {
+      if (!released && time >= releaseStart + releaseDelay) {
         released = true;
         window.dispatchEvent(new Event('opening-release'));
       }
-      if (time < 8.2) animation = requestAnimationFrame(frame);
+      if (time < retreatStart + 2.1) animation = requestAnimationFrame(frame);
       else {
         stage.classList.remove('is-playing');
         if (handOverTitle) window.puppetTitleLight?.clear();

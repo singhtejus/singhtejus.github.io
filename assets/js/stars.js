@@ -84,7 +84,7 @@ function updateRays() {
     return;
   }
   const mobile = mobileGlow.matches;
-  const targetCount = mobile ? 8 : 7;
+  const targetCount = mobile ? 11 : 10;
   const glowClass = mobile ? 'is-lit' : 'ambient-lit';
   const extinguished = [];
   for (const star of risingRayStars) {
@@ -128,10 +128,12 @@ function updateRays() {
 }
 
 let rayTimer;
+let raysScrolling = false;
 
 function scheduleRays() {
   clearInterval(rayTimer);
   rayTimer = undefined;
+  if (raysScrolling) return;
   if (!introVisible || document.hidden || (!desktopGlow.matches && !mobileGlow.matches)) {
     updateRays();
     return;
@@ -142,6 +144,8 @@ function scheduleRays() {
 
 window.addEventListener('pageshow', scheduleRays);
 window.addEventListener('pagehide', () => clearInterval(rayTimer));
+window.addEventListener('intro-scroll-start', () => { raysScrolling = true; scheduleRays(); });
+window.addEventListener('intro-scroll-end', () => { raysScrolling = false; scheduleRays(); });
 document.addEventListener('visibilitychange', scheduleRays);
 desktopGlow.addEventListener('change', scheduleRays);
 mobileGlow.addEventListener('change', scheduleRays);
