@@ -273,7 +273,7 @@ if (!introMotion.matches && !location.hash) {
       const retreat = 0.99 * ease(retreatProgress) + 0.01 * (1 - (1 - retreatProgress) ** 2);
       const stringRetreat = Math.min(1, retreatProgress * 8);
       const dropProgress = Math.max(0, Math.min(1, (time - releaseStart - releaseDelay) / (retreatStart - releaseStart - releaseDelay)));
-      const drop = 7 * Math.sin(Math.PI * dropProgress) ** 2 * Math.sin(1.5 * Math.PI * dropProgress);
+      const drop = 7 * Math.sin(Math.PI * dropProgress) ** 2.3 * Math.sin(1.5 * Math.PI * dropProgress);
       const x = handX;
       const pullDistance = window.waveGPU ? 6 * wave.clientHeight / gridHeight : 0;
       const y = handY - (1 - descent) * height * 0.8 - lifting * pullDistance + drop - retreat * height;
