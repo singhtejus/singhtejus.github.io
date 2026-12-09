@@ -4,10 +4,6 @@ const viewerSource = viewer.querySelector('source');
 const closeViewer = viewer.querySelector('.photo-viewer-close');
 let lastPhoto;
 
-document.addEventListener('contextmenu', (event) => {
-  if (event.target.closest('.photo-gallery, .photo-viewer')) event.preventDefault();
-});
-
 document.querySelector('.photo-gallery').addEventListener('click', (event) => {
   const photo = event.target.closest('a');
   if (!photo || typeof viewer.showModal !== 'function') return;

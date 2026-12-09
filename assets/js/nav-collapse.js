@@ -3,7 +3,8 @@ const navReveal = floatingNav.querySelector('.nav-reveal');
 
 for (const type of ['dragstart', 'contextmenu']) {
   document.addEventListener(type, (event) => {
-    if (event.target.closest('img, .photo-gallery a')) event.preventDefault();
+    const selector = type === 'contextmenu' ? 'img, .photo-gallery, .photo-viewer' : 'img, .photo-gallery a';
+    if (event.target.closest(selector)) event.preventDefault();
   });
 }
 

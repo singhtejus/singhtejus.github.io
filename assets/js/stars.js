@@ -1,5 +1,4 @@
 const starfield = document.getElementById('starfield');
-const starColors = ['#72aaff', '#b8334c', '#ffd77a', '#a9caff', '#edb69b'];
 
 const twinkleStart = performance.now();
 for (let i = 0; i < 190; i++) {
@@ -17,11 +16,6 @@ for (let i = 0; i < 190; i++) {
   star.style.animationDuration = `${duration}s`;
   star.style.animationDelay = `${delay}s`;
 
-  const color = document.createElement('span');
-  color.className = 'star-color';
-  color.style.backgroundColor = starColors[Math.floor(Math.random() * starColors.length)];
-  star.appendChild(color);
-
   starfield.appendChild(star);
 }
 
@@ -38,16 +32,11 @@ let shootingTimer;
 
 function launchShootingStar() {
   if (!introVisible || document.hidden) return;
-  const visibility = shootingStar.style.getPropertyValue('--shooting-visibility');
-  if (!visibility || Number(visibility) > 0.5) {
-    const startTop = Math.random() * 55;
-    const startLeft = -200 - Math.random() * 200;
-
-    shootingStar.style.top = `${startTop}%`;
-    shootingStar.style.left = `${startLeft}px`;
-
-    shootingStar.classList.add('active');
-  }
+  const startTop = Math.random() * 55;
+  const startLeft = -200 - Math.random() * 200;
+  shootingStar.style.top = `${startTop}%`;
+  shootingStar.style.left = `${startLeft}px`;
+  shootingStar.classList.add('active');
 
   const nextDelay = 4000 + Math.random() * 10000;
   shootingTimer = setTimeout(launchShootingStar, nextDelay);
