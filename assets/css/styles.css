@@ -1,6 +1,6 @@
 :root {
   --text: #30343a;
-  --background: #15171a;
+  --background: #090a0c;
   --star: rgba(255, 255, 255, 0.8);
   --shooting-star: rgba(255, 255, 255, 0.95);
   --radius: 10px;
@@ -111,6 +111,10 @@ main a {
   display: none;
 }
 
+.floating-nav a[href="music.html"] {
+  margin-right: auto;
+}
+
 .floating-nav a:hover,
 .floating-nav a:focus-visible {
   background: rgba(225, 240, 255, 0.12);
@@ -133,7 +137,7 @@ main a {
   height: calc(100vh + 2 * var(--sky-bleed));
   height: calc(100lvh + 2 * var(--sky-bleed));
   overflow: hidden;
-  background: url("../images/background-grain.png"), linear-gradient(rgba(21, 23, 26, 0.5), rgba(21, 23, 26, 0.5)), url("../images/background-grain.png"), var(--background);
+  background: url("../images/background-grain.png"), linear-gradient(rgba(9, 10, 12, 0.5), rgba(9, 10, 12, 0.5)), url("../images/background-grain.png"), var(--background);
 }
 
 .star {
@@ -302,7 +306,7 @@ main {
   font-size: clamp(2.4rem, 7vw, 6rem);
   line-height: 1.1;
   margin: 0;
-  color: #a6a9ae;
+  color: #c6ccd6;
   filter: url("#pressed-text");
 }
 
@@ -315,7 +319,14 @@ main {
     ), radial-gradient(
       ellipse 300px 200px at var(--puppet-light-x, -300px) var(--puppet-light-y, -300px),
       var(--light-colors)
-    ) #a6a9ae;
+    ), linear-gradient(
+      115deg,
+      rgba(165, 195, 245, 0.34) 0%,
+      rgba(175, 232, 245, 0.34) 25%,
+      rgba(220, 244, 255, 0.34) 50%,
+      rgba(175, 235, 222, 0.34) 75%,
+      rgba(168, 194, 245, 0.34) 100%
+    ) #c6ccd6;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -727,6 +738,7 @@ main {
   }
 
   .floating-nav a { display: none; }
+  .floating-nav a[href="music.html"] { margin-right: 0; }
   .floating-nav.is-open a { display: block; }
 }
 
